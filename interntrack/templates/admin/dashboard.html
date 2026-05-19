@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block content %}
+
+<div class="stat-grid">
+  <a href="{{ url_for('admin.users') }}" class="stat-card stat-card-link">
+    <div class="stat-icon navy">👥</div>
+    <div class="stat-label">Total Users</div>
+    <div class="stat-value">{{ stats.users }}</div>
+  </a>
+  <a href="{{ url_for('admin.users') }}?role=student" class="stat-card stat-card-link">
+    <div class="stat-icon amber">👨‍🎓</div>
+    <div class="stat-label">Students</div>
+    <div class="stat-value">{{ stats.students }}</div>
+  </a>
+  <a href="{{ url_for('admin.organizations') }}" class="stat-card stat-card-link">
+    <div class="stat-icon green">🏢</div>
+    <div class="stat-label">Organizations</div>
+    <div class="stat-value">{{ stats.orgs }}</div>
+  </a>
+  <a href="{{ url_for('admin.placements') }}" class="stat-card stat-card-link">
+    <div class="stat-icon purple">📍</div>
+    <div class="stat-label">Active Placements</div>
+    <div class="stat-value">{{ stats.active_placements }}</div>
+  </a>
+</div>
+
+<!-- Quick actions -->
+<div class="card mb-6">
+  <div class="card-header"><h5>⚡ Quick Actions</h5></div>
+  <div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a href="{{ url_for('admin.new_user') }}" class="btn btn-primary">+ New User</a>
+    <a href="{{ url_for('admin.new_organization') }}" class="btn btn-secondary">+ New Organization</a>
+    <a href="{{ url_for('admin.new_placement') }}" class="btn btn-secondary">+ Assign Placement</a>
+    <a href="{{ url_for('admin.audit') }}" class="btn btn-ghost">View Audit Log</a>
+  </div>
+</div>
+
+<!-- Recent audit activity -->
+<div class="card">
+  <div class="card-header">
+    <h5>🔍 Recent Activity</h5>
+    <a href="{{ url_for('admin.audit') }}" class="btn btn-ghost btn-sm">Full log</a>
+  </div>
+  {% if recent_audit %}
+  <div class="table-wrap" style="border:none;border-radius:0;">
+    <table>
+      <thead>
+        <tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th><th>IP</th></tr>
+      </thead>
+      <tbody>
+        {% for log in recent_audit %}
+        <tr>
+          <td style="white-space:nowrap;color:var(--text-muted);font-size:0.8rem;">{{ log.timestamp.strftime('%d %b %H:%M') }}</td>
+          <td style="font-size:0.875rem;">{{ log.actor.full_name if log.actor else '—' }}</td>
+          <td><span style="font-family:monospace;font-size:0.8rem;background:var(--surface);padding:2px 6px;border-radius:4px;color:var(--text-muted);">{{ log.action }}</span></td>
+          <td style="color:var(--text-muted);font-size:0.8rem;">{{ log.detail or '—' }}</td>
+          <td style="color:var(--text-muted);font-size:0.78rem;font-family:monospace;">{{ log.ip_address or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><div class="empty-state-icon">📋</div><h4>No audit records yet</h4></div>
+  {% endif %}
+</div>
+
+{% endblock %}

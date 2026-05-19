@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+{% from "partials/_form_field.html" import render_pagination %}
+{% block title %}Users{% endblock %}
+{% block page_title %}Users{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-text"><h1>Users</h1><p>Manage all platform accounts</p></div>
+  <a href="{{ url_for('admin.new_user') }}" class="btn btn-primary">+ New User</a>
+</div>
+
+<!-- Filters -->
+<form method="GET" style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search by name or username…"
+         class="form-control" style="max-width:280px;">
+  <select name="role" class="form-control" style="max-width:180px;">
+    <option value="">All Roles</option>
+    {% for r in ['student','mentor','coordinator','admin'] %}
+    <option value="{{ r }}" {% if r == role_filter %}selected{% endif %}>{{ r|capitalize }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  {% if q or role_filter %}<a href="{{ url_for('admin.users') }}" class="btn btn-ghost">Clear</a>{% endif %}
+</form>
+
+<div class="card">
+  {% if pagination.items %}
+  <div class="table-wrap" style="border:none;border-radius:0;">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for user in pagination.items %}
+        <tr>
+          <td style="font-weight:500;">{{ user.full_name }}</td>
+          <td style="font-family:monospace;font-size:0.85rem;color:var(--text-muted);">{{ user.username }}</td>
+          <td style="color:var(--text-muted);font-size:0.85rem;">{{ user.email }}</td>
+          <td><span class="badge badge-{{ user.role }}">{{ user.role }}</span></td>
+          <td>
+            {% if user.is_active %}
+              <span class="badge badge-active">Active</span>
+            {% else %}
+              <span class="badge badge-pending">Inactive</span>
+            {% endif %}
+          </td>
+          <td style="white-space:nowrap;color:var(--text-muted);font-size:0.8rem;">{{ user.created_at.strftime('%d %b %Y') }}</td>
+          <td>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('admin.edit_user', user_id=user.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+              <form method="POST" action="{{ url_for('admin.toggle_user', user_id=user.id) }}" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm {{ 'btn-ghost' if user.is_active else 'btn-primary' }}"
+                        data-confirm="{{ 'Deactivate this user?' if user.is_active else 'Activate this user?' }}">
+                  {{ 'Deactivate' if user.is_active else 'Activate' }}
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ render_pagination(pagination, 'admin.users', q=q, role=role_filter) }}
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">👥</div>
+    <h4>No users found</h4>
+    {% if q or role_filter %}<p>Try clearing your filters.</p>{% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

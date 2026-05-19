@@ -1,0 +1,47 @@
+{% extends "layout.html" %}
+{% from "partials/_form_field.html" import render_pagination %}
+{% block title %}Placements{% endblock %}
+{% block page_title %}Placements{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-text"><h1>Placements</h1><p>Assign and manage student industrial placements</p></div>
+  <a href="{{ url_for('admin.new_placement') }}" class="btn btn-primary">+ New Placement</a>
+</div>
+
+<div class="card">
+  {% if pagination.items %}
+  <div class="table-wrap" style="border:none;border-radius:0;">
+    <table>
+      <thead>
+        <tr><th>Student</th><th>Organization</th><th>Mentor</th><th>Role</th><th>Dates</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for p in pagination.items %}
+        <tr>
+          <td style="font-weight:500;">{{ p.student.user.full_name }}<div style="font-size:0.75rem;color:var(--text-muted);">{{ p.student.matric_no }}</div></td>
+          <td>{{ p.organization.name }}</td>
+          <td style="color:var(--text-muted);">{{ p.mentor.full_name }}</td>
+          <td style="color:var(--text-muted);">{{ p.role_title or '—' }}</td>
+          <td style="font-size:0.8rem;color:var(--text-muted);white-space:nowrap;">
+            {{ p.start_date.strftime('%d %b %Y') if p.start_date else '—' }}<br>
+            {{ p.end_date.strftime('%d %b %Y') if p.end_date else '—' }}
+          </td>
+          <td><span class="badge badge-{{ p.status }}">{{ p.status }}</span></td>
+          <td><a href="{{ url_for('admin.edit_placement', placement_id=p.id) }}" class="btn btn-ghost btn-sm">Edit</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ render_pagination(pagination, 'admin.placements') }}
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">📍</div>
+    <h4>No placements yet</h4>
+    <p><a href="{{ url_for('admin.new_placement') }}">Create the first placement →</a></p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

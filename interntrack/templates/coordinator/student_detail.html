@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+{% block title %}{{ student.user.full_name }}{% endblock %}
+{% block page_title %}Student Detail{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>{{ student.user.full_name }}</h1>
+    <p>{{ student.matric_no }} · {{ student.department }}</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('coordinator.student_pdf', student_id=student.id) }}" class="btn btn-primary">⬇ Download PDF</a>
+    <a href="{{ url_for('coordinator.students') }}" class="btn btn-ghost">← Back</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-label">Total Logs</div><div class="stat-value">{{ log_count }}</div></div>
+  <div class="stat-card"><div class="stat-label">Evaluations</div><div class="stat-value">{{ student.evaluations|length }}</div></div>
+  <div class="stat-card"><div class="stat-label">Avg Grade</div><div class="stat-value">{{ student.average_grade or '—' }}{% if student.average_grade %}/10{% endif %}</div></div>
+  <div class="stat-card"><div class="stat-label">Progress</div><div class="stat-value">{{ student.progress_pct }}%</div></div>
+</div>
+
+{% set placement = student.active_placement %}
+{% if placement %}
+<div class="card mb-6">
+  <div class="card-header"><h5>📍 Placement</h5></div>
+  <div class="card-body" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+    <div><div class="form-label">Organization</div><div style="font-weight:600;">{{ placement.organization.name }}</div></div>
+    <div><div class="form-label">Mentor</div><div>{{ placement.mentor.full_name }}</div></div>
+    <div><div class="form-label">Role</div><div>{{ placement.role_title or 'Intern' }}</div></div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Recent logs -->
+<div class="card">
+  <div class="card-header"><h5>📝 Log Entries</h5></div>
+  {% if recent_logs %}
+  <div class="table-wrap" style="border:none;border-radius:0;">
+    <table>
+      <thead><tr><th>Date</th><th>Week</th><th>Content</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for log in recent_logs %}
+        <tr>
+          <td style="white-space:nowrap;font-weight:500;">{{ log.entry_date.strftime('%d %b %Y') }}</td>
+          <td style="color:var(--text-muted);">Wk {{ log.week_number }}</td>
+          <td style="max-width:360px;color:var(--text-muted);">{{ log.content[:100] }}{% if log.content|length > 100 %}…{% endif %}</td>
+          <td><span class="badge badge-{{ log.status }}">{{ log.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><div class="empty-state-icon">📝</div><h4>No logs yet</h4></div>
+  {% endif %}
+</div>
+
+{% endblock %}

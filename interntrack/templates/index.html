@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}InternTrack{% endblock %}
+{% block body %}
+<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);padding:40px 24px;text-align:center;">
+
+  <div style="max-width:560px;">
+    <div style="display:inline-flex;align-items:center;gap:12px;margin-bottom:32px;">
+      <div style="width:56px;height:56px;background:#1e3a8a;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.4rem;color:#93c5fd;">IT</div>
+      <span style="font-size:1.8rem;font-weight:700;color:var(--text);">InternTrack</span>
+    </div>
+
+    <h1 style="font-size:2.4rem;font-weight:800;color:var(--text);line-height:1.2;margin-bottom:16px;">
+      SIWES Supervision<br><span style="color:#2563eb;">made simple.</span>
+    </h1>
+    <p style="color:var(--text-muted);font-size:1rem;margin-bottom:36px;line-height:1.7;">
+      A web-based framework for managing student industrial training at Bingham University.
+      Daily logs, weekly evaluations, PDF reports — all in one place.
+    </p>
+
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg">Sign In →</a>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-secondary btn-lg">Create Account</a>
+    </div>
+
+    <div style="margin-top:48px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:left;">
+      {% for icon, title, desc in [
+        ('📝', 'Daily Logging', 'Students submit daily activity logs that mentors can review in real time.'),
+        ('⭐', 'Weekly Evaluations', 'Mentors grade and comment on students every Friday on a 1–10 scale.'),
+        ('📊', 'Analytics', 'Coordinators track at-risk students and export data with one click.')
+      ] %}
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;">
+        <div style="font-size:1.5rem;margin-bottom:8px;">{{ icon }}</div>
+        <div style="font-weight:600;font-size:0.875rem;color:var(--text);margin-bottom:4px;">{{ title }}</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);">{{ desc }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+{% endblock %}

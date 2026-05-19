@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% from "partials/_form_field.html" import render_field, render_checkbox %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'New' }} Organization{% endblock %}
+{% block page_title %}{{ 'Edit' if mode == 'edit' else 'New' }} Organization{% endblock %}
+{% block content %}
+
+<div style="max-width:580px;">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>{{ 'Edit Organization' if mode == 'edit' else 'New Organization' }}</h1>
+      <p>{% if mode == 'edit' %}Editing {{ org.name }}{% else %}Add a new hosting organization{% endif %}</p>
+    </div>
+    <a href="{{ url_for('admin.organizations') }}" class="btn btn-ghost">← Back</a>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        {{ render_field(form.name, placeholder="e.g. nHub Nigeria") }}
+        {{ render_field(form.address, placeholder="Full address") }}
+        {{ render_field(form.sector, placeholder="e.g. Technology, Finance, Health") }}
+
+        <div style="border-top:1px solid var(--border);margin:16px 0 16px;padding-top:16px;">
+          <div style="font-size:0.78rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">Contact Person</div>
+          {{ render_field(form.contact_name, placeholder="Full name") }}
+          {{ render_field(form.contact_email, placeholder="Email address") }}
+          {{ render_field(form.contact_phone, placeholder="Phone number") }}
+        </div>
+
+        {{ render_checkbox(form.is_active) }}
+
+        <div class="d-flex gap-2" style="margin-top:8px;">
+          <button type="submit" class="btn btn-primary">💾 Save Organization</button>
+          <a href="{{ url_for('admin.organizations') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "layout.html" %}
+{% from "partials/_form_field.html" import render_pagination %}
+{% block title %}Placements{% endblock %}
+{% block page_title %}Placements{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-text"><h1>Placements</h1><p>Overview of all student industrial placements</p></div>
+</div>
+
+<!-- Status filter -->
+<form method="GET" style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+  <select name="status" class="form-control" style="max-width:200px;">
+    <option value="">All Statuses</option>
+    <option value="pending"   {% if status_filter=='pending'   %}selected{% endif %}>Pending</option>
+    <option value="active"    {% if status_filter=='active'    %}selected{% endif %}>Active</option>
+    <option value="completed" {% if status_filter=='completed' %}selected{% endif %}>Completed</option>
+  </select>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  {% if status_filter %}<a href="{{ url_for('coordinator.placements') }}" class="btn btn-ghost">Clear</a>{% endif %}
+</form>
+
+<div class="card">
+  {% if pagination.items %}
+  <div class="table-wrap" style="border:none;border-radius:0;">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Organization</th>
+          <th>Mentor</th>
+          <th>Role</th>
+          <th>Start Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pagination.items %}
+        <tr>
+          <td style="font-weight:500;">{{ p.student.user.full_name }}<div style="font-size:0.75rem;color:var(--text-muted);">{{ p.student.matric_no }}</div></td>
+          <td>{{ p.organization.name }}</td>
+          <td style="color:var(--text-muted);">{{ p.mentor.full_name }}</td>
+          <td style="color:var(--text-muted);">{{ p.role_title or '—' }}</td>
+          <td style="white-space:nowrap;color:var(--text-muted);">{{ p.start_date.strftime('%d %b %Y') if p.start_date else '—' }}</td>
+          <td><span class="badge badge-{{ p.status }}">{{ p.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ render_pagination(pagination, 'coordinator.placements', status=status_filter) }}
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">📍</div>
+    <h4>No placements found</h4>
+    {% if status_filter %}<p>Try clearing the status filter.</p>{% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

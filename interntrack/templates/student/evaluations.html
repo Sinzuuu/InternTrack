@@ -1,0 +1,101 @@
+{% extends "layout.html" %}
+{% block title %}My Evaluations{% endblock %}
+{% block page_title %}My Evaluations{% endblock %}
+
+{% block extra_css %}
+<style>
+@media print {
+  .sidebar, .sidebar-overlay, .topbar, .page-actions, #back-to-top,
+  footer, .alert { display: none !important; }
+  .main-content { padding: 0 !important; }
+  .app-shell { display: block !important; }
+  .card { border: 1px solid #ccc !important; break-inside: avoid; margin-bottom: 12px; }
+  body { background: #fff !important; }
+  [data-theme="dark"] { --bg: #fff; --text: #000; --surface: #f5f5f5; --border: #ccc; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>My Weekly Evaluations</h1>
+    <p>Grades and feedback from your industry mentor</p>
+  </div>
+  <div style="display:flex;gap:12px;align-items:center;">
+    {% if student.average_grade %}
+    <div class="stat-card" style="min-width:140px;">
+      <div class="stat-label">Overall Average</div>
+      <div class="stat-value">{{ student.average_grade }}<span style="font-size:1rem;color:var(--text-muted)">/10</span></div>
+    </div>
+    {% endif %}
+    <button onclick="window.print()" class="btn btn-secondary" style="white-space:nowrap;">🖨 Print</button>
+  </div>
+</div>
+
+{% if evals %}
+<!-- Grade trend chart -->
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header"><h5>📈 Grade Trend</h5></div>
+  <div class="card-body" style="overflow-x:auto;">
+    <svg viewBox="0 0 {{ [evals|length * 48, 300]|max }} 90" style="width:100%;min-width:{{ evals|length * 48 }}px;height:90px;" preserveAspectRatio="xMinYMid meet">
+      {% set bars = evals | reverse | list %}
+      {% for ev in bars %}
+        {% set x = loop.index0 * 48 + 8 %}
+        {% set bar_h = (ev.grade / 10) * 60 %}
+        {% set y = 70 - bar_h %}
+        {% set color = '#16a34a' if ev.grade >= 7 else ('#f59e0b' if ev.grade >= 4 else '#dc2626') %}
+        <rect x="{{ x }}" y="{{ y }}" width="32" height="{{ bar_h }}" rx="3" fill="{{ color }}" opacity="0.85"/>
+        <text x="{{ x + 16 }}" y="{{ y - 3 }}" text-anchor="middle" font-size="9" fill="currentColor">{{ ev.grade }}</text>
+        <text x="{{ x + 16 }}" y="83" text-anchor="middle" font-size="8" fill="gray">W{{ ev.week_number }}</text>
+      {% endfor %}
+    </svg>
+  </div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px;">
+  {% for ev in evals %}
+  <div class="card">
+    <div class="card-body" style="display:flex;align-items:flex-start;gap:16px;">
+      <div class="grade-circle" data-grade="{{ ev.grade }}" style="font-size:1.1rem;width:52px;height:52px;flex-shrink:0;">
+        {{ ev.grade }}<span style="font-size:0.6rem;font-weight:400">/10</span>
+      </div>
+      <div style="flex:1;">
+        <div class="d-flex justify-between align-center" style="flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div>
+            <span style="font-weight:700;font-size:1rem;">Week {{ ev.week_number }}</span>
+            <span style="color:var(--text-muted);font-size:0.8rem;margin-left:8px;">
+              {{ ev.evaluated_at.strftime('%d %b %Y') }}
+            </span>
+          </div>
+          <div class="d-flex gap-2">
+            <span class="badge {{ 'badge-active' if ev.attendance else 'badge-pending' }}">
+              {{ '✓ Present' if ev.attendance else '✗ Absent' }}
+            </span>
+            <span style="font-size:0.78rem;color:var(--text-muted);">by {{ ev.mentor.full_name }}</span>
+          </div>
+        </div>
+        {% if ev.comments %}
+          <p style="margin:0;color:var(--text-muted);font-size:0.875rem;font-style:italic;">
+            "{{ ev.comments }}"
+          </p>
+        {% else %}
+          <p style="margin:0;color:var(--text-muted);font-size:0.8rem;">No comments provided.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <div class="empty-state-icon">⭐</div>
+    <h4>No evaluations yet</h4>
+    <p>Your mentor will submit weekly evaluations as your training progresses.</p>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

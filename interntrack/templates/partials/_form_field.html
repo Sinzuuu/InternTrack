@@ -1,0 +1,47 @@
+{% macro render_field(field, label=None, placeholder=None) %}
+<div class="form-group">
+  <label class="form-label" for="{{ field.id }}">
+    {{ label or field.label.text }}
+    {% if field.flags.required %}<span style="color:var(--danger)">*</span>{% endif %}
+  </label>
+  {{ field(
+      class="form-control" + (" is-invalid" if field.errors else ""),
+      placeholder=placeholder or "",
+      id=field.id
+  ) }}
+  {% for err in field.errors %}
+    <div class="form-error">⚠ {{ err }}</div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro render_checkbox(field, label=None) %}
+<div class="form-group">
+  <label class="form-check">
+    {{ field(class="") }}
+    <span style="font-size:0.875rem;color:var(--text)">{{ label or field.label.text }}</span>
+  </label>
+  {% for err in field.errors %}
+    <div class="form-error">⚠ {{ err }}</div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro render_pagination(pagination, endpoint) %}
+{% if pagination.pages > 1 %}
+<div class="pagination">
+  <a href="{{ page_url(endpoint, pagination.prev_num, kwargs) }}"
+     class="page-link {% if not pagination.has_prev %}disabled{% endif %}">‹</a>
+  {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+    {% if p %}
+      <a href="{{ page_url(endpoint, p, kwargs) }}"
+         class="page-link {% if p == pagination.page %}active{% endif %}">{{ p }}</a>
+    {% else %}
+      <span class="page-link disabled">…</span>
+    {% endif %}
+  {% endfor %}
+  <a href="{{ page_url(endpoint, pagination.next_num, kwargs) }}"
+     class="page-link {% if not pagination.has_next %}disabled{% endif %}">›</a>
+</div>
+{% endif %}
+{% endmacro %}

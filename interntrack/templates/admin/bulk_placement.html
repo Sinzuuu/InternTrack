@@ -1,0 +1,63 @@
+{% extends "layout.html" %}
+{% from "partials/_form_field.html" import render_field %}
+{% block title %}Bulk Placement Upload{% endblock %}
+{% block page_title %}Bulk Placement Upload{% endblock %}
+{% block content %}
+
+<div style="max-width:700px;">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Bulk Placement Upload</h1>
+      <p>Upload a CSV to create multiple placements at once</p>
+    </div>
+    <a href="{{ url_for('admin.placements') }}" class="btn btn-ghost">← Back</a>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-header"><h5>CSV Format</h5></div>
+    <div class="card-body">
+      <p style="font-size:0.875rem;color:var(--text-muted);margin-bottom:10px;">
+        Required columns: <code>matric_no</code>, <code>organization_id</code>, <code>mentor_id</code><br>
+        Optional: <code>role_title</code>, <code>start_date</code> (YYYY-MM-DD), <code>end_date</code> (YYYY-MM-DD), <code>status</code> (pending/active/completed)
+      </p>
+      <a href="{{ url_for('admin.bulk_placement_template') }}" class="btn btn-ghost btn-sm">⬇ Download Template CSV</a>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-body">
+      <form method="POST" enctype="multipart/form-data" novalidate>
+        {{ form.hidden_tag() }}
+        {{ render_field(form.csv_file) }}
+        <button type="submit" class="btn btn-primary" style="margin-top:8px;">⬆ Upload & Process</button>
+      </form>
+    </div>
+  </div>
+
+  {% if results %}
+  <div class="card">
+    <div class="card-header"><h5>Import Results</h5></div>
+    <div class="card-body">
+      <div style="display:flex;gap:16px;margin-bottom:16px;">
+        <div class="stat-card" style="flex:1;">
+          <div class="stat-label">Created</div>
+          <div class="stat-value" style="color:var(--success);">{{ results.created }}</div>
+        </div>
+        <div class="stat-card" style="flex:1;">
+          <div class="stat-label">Skipped</div>
+          <div class="stat-value" style="color:var(--danger);">{{ results.skipped }}</div>
+        </div>
+      </div>
+      {% if results.errors %}
+      <div style="background:var(--surface);border-radius:6px;padding:12px;font-size:0.8rem;font-family:monospace;">
+        {% for err in results.errors %}
+        <div style="color:var(--danger);padding:2px 0;">{{ err }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

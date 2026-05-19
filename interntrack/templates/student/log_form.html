@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% from "partials/_form_field.html" import render_field %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'New' }} Log Entry{% endblock %}
+{% block page_title %}{{ 'Edit' if mode == 'edit' else 'New' }} Log Entry{% endblock %}
+{% block content %}
+
+<div style="max-width:680px;">
+
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>{{ 'Edit Log Entry' if mode == 'edit' else 'New Log Entry' }}</h1>
+      <p>{{ 'Update your activity record' if mode == 'edit' else 'Record your activities for today' }}</p>
+    </div>
+    <a href="{{ url_for('student.logs') }}" class="btn btn-ghost">← Back to Logs</a>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        {{ render_field(form.entry_date) }}
+        {{ render_field(form.content, placeholder="Describe your activities, tasks, and learnings...") }}
+        <div class="d-flex gap-2" style="margin-top:8px;">
+          <button type="submit" class="btn btn-primary">
+            {{ '💾 Save Changes' if mode == 'edit' else '✔ Submit Log Entry' }}
+          </button>
+          <a href="{{ url_for('student.logs') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% if mode == 'new' %}
+  <div class="alert alert-info" style="margin-top:16px;">
+    💡 <strong>Tip:</strong> Describe specific tasks you worked on, tools you used, and anything you learned.
+    Aim for at least 2–3 sentences.
+  </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}

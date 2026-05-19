@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"
+  data-user-theme="{{ current_user.theme if current_user.is_authenticated else 'system' }}"
+  data-theme-endpoint="{{ url_for('main.set_theme') if current_user.is_authenticated else '' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}InternTrack{% endblock %} — Bingham University</title>
+  {% if current_user.is_authenticated %}
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  {% endif %}
+
+  <!-- FOUC prevention: resolve theme BEFORE CSS loads -->
+  <script>
+    (function(){
+      var k='it_theme';
+      var server=document.documentElement.dataset.userTheme;
+      var local=localStorage.getItem(k);
+      var pref=server||local||'system';
+      var dark=(pref==='dark')||(pref==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark?'dark':'light');
+      document.documentElement.classList.add(dark?'theme-dark':'theme-light');
+    })();
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% block body %}{% endblock %}
+
+<!-- Scripts -->
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

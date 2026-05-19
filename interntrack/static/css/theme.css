@@ -1,0 +1,102 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   InternTrack — Design Token System
+   PRD §13.2 light + dark palettes
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Light Mode (default) ─────────────────────────────────────────────────── */
+:root {
+  --bg:               #FFFFFF;
+  --surface:          #F4F6F8;
+  --surface-elevated: #FFFFFF;
+  --primary:          #1e3a8a;
+  --primary-hover:    #1d4ed8;
+  --accent:           #2563eb;
+  --accent-hover:     #1d4ed8;
+  --text:             #1A1F2E;
+  --text-muted:       #5A6B82;
+  --border:           #E1E5EA;
+  --border-strong:    #C8D0DB;
+  --danger:           #DC3545;
+  --success:          #198754;
+  --warning:          #FFC107;
+  --info:             #0DCAF0;
+  --shadow-sm:        0 1px 3px rgba(30,58,138,0.08);
+  --shadow-md:        0 4px 12px rgba(30,58,138,0.10);
+  --shadow-lg:        0 8px 24px rgba(30,58,138,0.12);
+  --radius-sm:        6px;
+  --radius-md:        10px;
+  --radius-lg:        16px;
+  --transition:       0.2s ease;
+  --sidebar-width:    260px;
+
+  /* Role badge colours */
+  --role-student:     #1a6fc4;
+  --role-mentor:      #d97706;
+  --role-coordinator: #16a34a;
+  --role-admin:       #7c3aed;
+
+  color-scheme: light;
+}
+
+/* ── Dark Mode ────────────────────────────────────────────────────────────── */
+[data-theme="dark"] {
+  --bg:               #0f172a;
+  --surface:          #1e293b;
+  --surface-elevated: #334155;
+  --primary:          #3b82f6;
+  --primary-hover:    #60a5fa;
+  --accent:           #3b82f6;
+  --accent-hover:     #60a5fa;
+  --text:             #F4F6F8;
+  --text-muted:       #94a3b8;
+  --border:           #1e293b;
+  --border-strong:    #334155;
+  --shadow-sm:        0 1px 3px rgba(0,0,0,0.30);
+  --shadow-md:        0 4px 12px rgba(0,0,0,0.40);
+  --shadow-lg:        0 8px 24px rgba(0,0,0,0.50);
+
+  /* Role badge colours — slightly brighter in dark */
+  --role-student:     #60a5fa;
+  --role-mentor:      #fbbf24;
+  --role-coordinator: #4ade80;
+  --role-admin:       #c084fc;
+
+  color-scheme: dark;
+}
+
+/* ── Base reset ───────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  margin: 0;
+  line-height: 1.6;
+  transition: background-color var(--transition), color var(--transition);
+  min-height: 100vh;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+a:hover { color: var(--accent-hover); }
+
+h1,h2,h3,h4,h5,h6 {
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+img { max-width: 100%; height: auto; }
+
+/* ── FOUC guard: set before CSS loads via inline script ───────────────────── */
+html.theme-dark { background: #0f172a !important; }
+html.theme-light { background: #FFFFFF !important; }

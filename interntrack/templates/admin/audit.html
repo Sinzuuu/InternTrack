@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+{% from "partials/_form_field.html" import render_pagination %}
+{% block title %}Audit Log{% endblock %}
+{% block page_title %}Audit Log{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>Audit Log</h1>
+    <p>Full record of all system actions across all users</p>
+  </div>
+</div>
+
+<form method="GET" style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+  <input type="text" name="actor" value="{{ q_actor }}" placeholder="Filter by username…"
+         class="form-control" style="max-width:200px;">
+  <input type="text" name="action" value="{{ q_action }}" placeholder="Filter by action…"
+         class="form-control" style="max-width:200px;">
+  <input type="date" name="date" value="{{ q_date }}" class="form-control" style="max-width:160px;">
+  <button type="submit" class="btn btn-primary">Filter</button>
+  {% if q_actor or q_action or q_date %}
+  <a href="{{ url_for('admin.audit') }}" class="btn btn-ghost">Clear</a>
+  {% endif %}
+</form>
+
+<div class="card">
+  {% if pagination.items %}
+  <div class="table-wrap" style="border:none;border-radius:0;">
+    <table>
+      <thead>
+        <tr><th>Timestamp</th><th>User</th><th>Role</th><th>Action</th><th>Target</th><th>Detail</th><th>IP Address</th></tr>
+      </thead>
+      <tbody>
+        {% for log in pagination.items %}
+        <tr>
+          <td style="white-space:nowrap;color:var(--text-muted);font-size:0.8rem;">{{ log.timestamp.strftime('%d %b %Y %H:%M') }}</td>
+          <td style="font-size:0.875rem;font-weight:500;">{{ log.actor.full_name if log.actor else '<system>' }}</td>
+          <td>{% if log.actor %}<span class="badge badge-{{ log.actor.role }}">{{ log.actor.role }}</span>{% else %}—{% endif %}</td>
+          <td><span style="font-family:monospace;font-size:0.78rem;background:var(--surface);padding:2px 6px;border-radius:4px;color:var(--accent);">{{ log.action }}</span></td>
+          <td style="color:var(--text-muted);font-size:0.8rem;">
+            {% if log.target_type %}{{ log.target_type }}{% if log.target_id %} #{{ log.target_id }}{% endif %}{% else %}—{% endif %}
+          </td>
+          <td style="color:var(--text-muted);font-size:0.8rem;max-width:200px;">{{ log.detail or '—' }}</td>
+          <td style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">{{ log.ip_address or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ render_pagination(pagination, 'admin.audit') }}
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">📋</div>
+    <h4>No audit records yet</h4>
+    <p>Actions taken by users will be logged here.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

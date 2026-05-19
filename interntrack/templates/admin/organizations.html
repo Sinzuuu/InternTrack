@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+{% from "partials/_form_field.html" import render_pagination %}
+{% block title %}Organizations{% endblock %}
+{% block page_title %}Organizations{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-text"><h1>Organizations</h1><p>Companies and institutions hosting SIWES students</p></div>
+  <a href="{{ url_for('admin.new_organization') }}" class="btn btn-primary">+ New Organization</a>
+</div>
+
+<div class="card">
+  {% if pagination.items %}
+  <div class="table-wrap" style="border:none;border-radius:0;">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Sector</th><th>Contact</th><th>Placements</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for org in pagination.items %}
+        <tr>
+          <td style="font-weight:500;">{{ org.name }}<div style="font-size:0.75rem;color:var(--text-muted);">{{ org.address or '' }}</div></td>
+          <td style="color:var(--text-muted);">{{ org.sector or '—' }}</td>
+          <td style="font-size:0.82rem;color:var(--text-muted);">
+            {% if org.contact_name %}{{ org.contact_name }}{% endif %}
+            {% if org.contact_email %}<br>{{ org.contact_email }}{% endif %}
+          </td>
+          <td style="text-align:center;">{{ org.placements | length }}</td>
+          <td>
+            {% if org.is_active %}
+              <span class="badge badge-active">Active</span>
+            {% else %}
+              <span class="badge badge-pending">Inactive</span>
+            {% endif %}
+          </td>
+          <td><a href="{{ url_for('admin.edit_organization', org_id=org.id) }}" class="btn btn-ghost btn-sm">Edit</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ render_pagination(pagination, 'admin.organizations') }}
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">🏢</div>
+    <h4>No organizations yet</h4>
+    <p><a href="{{ url_for('admin.new_organization') }}">Add the first organization →</a></p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

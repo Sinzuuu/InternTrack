@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% from "partials/_form_field.html" import render_pagination %}
+{% block title %}My Evaluations{% endblock %}
+{% block page_title %}My Evaluations{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>Evaluations I've Submitted</h1>
+    <p>All weekly evaluations across your assigned students</p>
+  </div>
+</div>
+
+<div class="card">
+  {% if pagination.items %}
+  <div class="table-wrap" style="border:none;border-radius:0;">
+    <table>
+      <thead>
+        <tr><th>Student</th><th>Week</th><th>Grade</th><th>Attendance</th><th>Date</th><th>Comments</th></tr>
+      </thead>
+      <tbody>
+        {% for ev in pagination.items %}
+        <tr>
+          <td style="font-weight:500;">{{ ev.student.user.full_name }}</td>
+          <td>Week {{ ev.week_number }}</td>
+          <td><div class="grade-circle" data-grade="{{ ev.grade }}" style="width:32px;height:32px;font-size:0.85rem;">{{ ev.grade }}</div></td>
+          <td>{% if ev.attendance is not none %}<span class="badge {{ 'badge-active' if ev.attendance else 'badge-pending' }}">{{ 'Present' if ev.attendance else 'Absent' }}</span>{% else %}—{% endif %}</td>
+          <td style="white-space:nowrap;color:var(--text-muted);">{{ ev.evaluated_at.strftime('%d %b %Y') }}</td>
+          <td style="max-width:220px;color:var(--text-muted);">{{ ev.comments[:60] + '…' if ev.comments and ev.comments|length > 60 else ev.comments or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ render_pagination(pagination, 'mentor.my_evaluations') }}
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">⭐</div>
+    <h4>No evaluations submitted yet</h4>
+    <p>Go to a student's detail page to submit a weekly evaluation.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

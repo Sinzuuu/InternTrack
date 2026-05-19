@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "partials/_form_field.html" import render_field, render_checkbox %}
+{% block title %}Sign In{% endblock %}
+{% block body %}
+<div class="auth-shell">
+
+  <!-- Brand panel -->
+  <div class="auth-brand">
+    <div class="auth-brand-logo">
+      <div class="auth-brand-logo-mark">IT</div>
+      <span class="auth-brand-logo-name">InternTrack</span>
+    </div>
+    <h2 class="auth-brand-tagline">
+      SIWES Supervision,<br><span>Reimagined.</span>
+    </h2>
+    <p class="auth-brand-sub">
+      A centralised platform for students, industry mentors, and institutional
+      coordinators — built for Bingham University.
+    </p>
+  </div>
+
+  <!-- Form panel -->
+  <div class="auth-form-side">
+    <div class="auth-form-wrap">
+
+      <h1 class="auth-form-title">Welcome back</h1>
+      <p class="auth-form-sub">Sign in to continue to InternTrack</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+          <div class="alert alert-{{ cat }}">
+            {{ msg }}
+            <button class="alert-close">✕</button>
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+        {{ form.hidden_tag() }}
+        {{ render_field(form.identity, placeholder="Username or email address") }}
+        {{ render_field(form.password, placeholder="Your password") }}
+        {{ render_checkbox(form.remember) }}
+        <button type="submit" class="btn btn-primary w-100" style="justify-content:center;margin-top:8px;">
+          Sign In →
+        </button>
+      </form>
+
+      <p style="margin-top:20px;text-align:center;font-size:0.875rem;color:var(--text-muted);">
+        Don't have an account?
+        <a href="{{ url_for('auth.register') }}" style="color:var(--accent);font-weight:600;">Create one</a>
+      </p>
+
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

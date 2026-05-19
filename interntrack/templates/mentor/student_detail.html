@@ -1,0 +1,129 @@
+{% extends "layout.html" %}
+{% from "partials/_form_field.html" import render_pagination %}
+{% block title %}{{ student.user.full_name }}{% endblock %}
+{% block page_title %}Student Detail{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>{{ student.user.full_name }}</h1>
+    <p>{{ student.matric_no }} · {{ student.department }}</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('mentor.evaluate', student_id=student.id) }}" class="btn btn-primary">⭐ Evaluate This Week</a>
+    <a href="{{ url_for('mentor.dashboard') }}" class="btn btn-ghost">← Back</a>
+  </div>
+</div>
+
+<!-- Student stats -->
+<div class="stat-grid" style="margin-bottom:20px;">
+  <div class="stat-card">
+    <div class="stat-label">Avg. Grade</div>
+    <div class="stat-value">{{ student.average_grade or '—' }}{% if student.average_grade %}/10{% endif %}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Logs</div>
+    <div class="stat-value">{{ student.log_entries | length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Days Since Last Log</div>
+    <div class="stat-value {% if student.days_since_last_log is not none and student.days_since_last_log >= 3 %}text-danger{% endif %}">
+      {{ student.days_since_last_log if student.days_since_last_log is not none else '—' }}
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Progress</div>
+    <div class="stat-value">{{ student.progress_pct }}%</div>
+  </div>
+</div>
+
+<!-- Log calendar (last 4 weeks) -->
+{% set log_dates = student.log_entries | map(attribute='entry_date') | list %}
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header"><h5>📅 Recent Log Activity (Last 28 Days)</h5></div>
+  <div class="card-body">
+<div style="display:grid;grid-template-columns:repeat(28,1fr);gap:3px;">
+      {% for offset in range(27, -1, -1) %}
+        {% set d = (today - timedelta(days=offset)) if today is defined else none %}
+        {% set has_log = (d in log_dates) if d else false %}
+        <div title="{{ d.strftime('%d %b') if d else '' }}"
+             style="aspect-ratio:1;border-radius:3px;background:{{ 'var(--accent)' if has_log else 'var(--surface)' }};border:1px solid var(--border);opacity:{{ '1' if has_log else '0.5' }};">
+        </div>
+      {% endfor %}
+    </div>
+    <div style="display:flex;gap:12px;margin-top:8px;font-size:0.75rem;color:var(--text-muted);">
+      <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent);margin-right:4px;"></span>Log submitted</span>
+      <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--surface);border:1px solid var(--border);margin-right:4px;opacity:0.5;"></span>No log</span>
+    </div>
+  </div>
+</div>
+
+<!-- Log entries -->
+<div class="card">
+  <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+    <h5>📝 Log Entries</h5>
+    {% set viewed_count = student.log_entries | selectattr('status', 'equalto', 'viewed') | list | length %}
+    {% if viewed_count > 0 %}
+    <form method="POST" action="{{ url_for('mentor.approve_all_logs', student_id=student.id) }}" style="margin:0;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-primary btn-sm"
+              data-confirm="Approve all {{ viewed_count }} viewed log entr{{ 'y' if viewed_count == 1 else 'ies' }}?">
+        ✓ Approve All Viewed ({{ viewed_count }})
+      </button>
+    </form>
+    {% endif %}
+  </div>
+  {% if logs_pagination.items %}
+  <div class="table-wrap" style="border:none;border-radius:0;">
+    <table>
+      <thead><tr><th>Date</th><th>Week</th><th>Content</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for log in logs_pagination.items %}
+        <tr>
+          <td style="white-space:nowrap;font-weight:500;">{{ log.entry_date.strftime('%d %b %Y') }}</td>
+          <td style="color:var(--text-muted);">Wk {{ log.week_number }}</td>
+          <td style="max-width:320px;color:var(--text-muted);">{{ log.content[:90] }}{% if log.content|length > 90 %}…{% endif %}</td>
+          <td><span class="badge badge-{{ log.status }}">{{ log.status }}</span></td>
+          <td>
+            {% if log.status == 'submitted' %}
+            <form method="POST" action="{{ url_for('mentor.review_log', log_id=log.id) }}" style="display:inline;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-primary btn-sm">Mark Viewed</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ render_pagination(logs_pagination, 'mentor.student_detail', student_id=student.id) }}
+  {% else %}
+  <div class="empty-state"><div class="empty-state-icon">📝</div><h4>No logs submitted yet</h4></div>
+  {% endif %}
+</div>
+
+<!-- Evaluations history -->
+{% if student.evaluations %}
+<div class="card" style="margin-top:20px;">
+  <div class="card-header"><h5>⭐ Evaluation History</h5></div>
+  <div class="table-wrap" style="border:none;border-radius:0;">
+    <table>
+      <thead><tr><th>Week</th><th>Grade</th><th>Attendance</th><th>Date</th><th>Comments</th></tr></thead>
+      <tbody>
+        {% for ev in student.evaluations %}
+        <tr>
+          <td>Week {{ ev.week_number }}</td>
+          <td><div class="grade-circle" data-grade="{{ ev.grade }}" style="width:32px;height:32px;font-size:0.85rem;">{{ ev.grade }}</div></td>
+          <td>{% if ev.attendance is not none %}<span class="badge {{ 'badge-active' if ev.attendance else 'badge-pending' }}">{{ 'Present' if ev.attendance else 'Absent' }}</span>{% else %}—{% endif %}</td>
+          <td style="white-space:nowrap;color:var(--text-muted);">{{ ev.evaluated_at.strftime('%d %b') }}</td>
+          <td style="max-width:260px;color:var(--text-muted);">{{ ev.comments[:80] if ev.comments else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

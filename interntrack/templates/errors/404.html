@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}404 Not Found{% endblock %}
+{% block body %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:40px 24px;text-align:center;">
+  <div>
+    <div style="font-size:5rem;font-weight:800;color:var(--accent);line-height:1;margin-bottom:8px;">404</div>
+    <h2 style="color:var(--text);margin-bottom:8px;">Page Not Found</h2>
+    <p style="color:var(--text-muted);margin-bottom:28px;">The page you're looking for doesn't exist or has been moved.</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-primary">Go Home</a>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+{% endblock %}

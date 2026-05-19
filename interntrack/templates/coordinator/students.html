@@ -1,0 +1,78 @@
+{% extends "layout.html" %}
+{% from "partials/_form_field.html" import render_pagination %}
+{% block title %}All Students{% endblock %}
+{% block page_title %}All Students{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-text"><h1>All Students</h1><p>Search and monitor all SIWES students</p></div>
+  <div class="page-actions">
+    <a href="{{ url_for('coordinator.export_csv') }}" class="btn btn-secondary">⬇ Export CSV</a>
+  </div>
+</div>
+
+<!-- Filters -->
+<form method="GET" style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search by name or matric no…"
+         class="form-control" style="max-width:280px;">
+  <select name="dept" class="form-control" style="max-width:220px;">
+    <option value="">All Departments</option>
+    {% for d in departments %}
+    <option value="{{ d }}" {% if d == dept %}selected{% endif %}>{{ d }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  {% if q or dept %}
+  <a href="{{ url_for('coordinator.students') }}" class="btn btn-ghost">Clear</a>
+  {% endif %}
+</form>
+
+<div class="card">
+  {% if pagination.items %}
+  <div class="table-wrap" style="border:none;border-radius:0;">
+    <table>
+      <thead>
+        <tr><th>Student</th><th>Matric No.</th><th>Department</th><th>Progress</th><th>Avg Grade</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for student in pagination.items %}
+        <tr>
+          <td style="font-weight:500;">{{ student.user.full_name }}
+            {% if student.is_at_risk %}<span class="badge badge-risk" style="margin-left:6px;">At Risk</span>{% endif %}
+          </td>
+          <td style="color:var(--text-muted);font-size:0.85rem;">{{ student.matric_no }}</td>
+          <td style="color:var(--text-muted);">{{ student.department }}</td>
+          <td style="min-width:100px;">
+            <div class="progress-bar-track" style="height:6px;">
+              <div class="progress-bar-fill" style="width:{{ student.progress_pct }}%"></div>
+            </div>
+            <div style="font-size:0.7rem;color:var(--text-muted);margin-top:2px;">{{ student.progress_pct }}%</div>
+          </td>
+          <td>{{ student.average_grade or '—' }}{% if student.average_grade %}/10{% endif %}</td>
+          <td>
+            {% if student.active_placement %}
+              <span class="badge badge-active">Placed</span>
+            {% else %}
+              <span class="badge badge-pending">Unplaced</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('coordinator.student_detail', student_id=student.id) }}" class="btn btn-ghost btn-sm">View</a>
+            <a href="{{ url_for('coordinator.student_pdf', student_id=student.id) }}" class="btn btn-ghost btn-sm">PDF</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ render_pagination(pagination, 'coordinator.students', q=q, dept=dept) }}
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">👨‍🎓</div>
+    <h4>No students found</h4>
+    {% if q or dept %}<p>Try clearing your filters.</p>{% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

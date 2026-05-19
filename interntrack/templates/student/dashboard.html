@@ -1,0 +1,165 @@
+{% extends "layout.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+{% set placement = student.active_placement %}
+
+{% if active_announcements %}
+<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px;">
+  {% for ann in active_announcements %}
+  <div class="alert alert-info" style="display:flex;gap:10px;align-items:flex-start;">
+    <span style="font-size:1.1rem;">📢</span>
+    <div>
+      <strong>{{ ann.title }}</strong>
+      <div style="font-size:0.85rem;margin-top:2px;">{{ ann.body }}</div>
+      <div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;">
+        {{ ann.author.full_name }} · {{ ann.created_at.strftime('%d %b %Y') }}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Stat tiles -->
+<div class="stat-grid">
+  <a href="{{ url_for('student.logs') }}" class="stat-card stat-card-link">
+    <div class="stat-icon amber">📝</div>
+    <div class="stat-label">Total Logs</div>
+    <div class="stat-value">{{ student.log_entries | length }}</div>
+  </a>
+  <a href="{{ url_for('student.evaluations') }}" class="stat-card stat-card-link">
+    <div class="stat-icon green">⭐</div>
+    <div class="stat-label">Avg. Grade</div>
+    <div class="stat-value">{{ student.average_grade or '—' }}{% if student.average_grade %}<span style="font-size:1rem;color:var(--text-muted)">/10</span>{% endif %}</div>
+  </a>
+  <a href="{{ url_for('student.new_log') }}" class="stat-card stat-card-link">
+    <div class="stat-icon navy">📅</div>
+    <div class="stat-label">Days Since Last Log</div>
+    <div class="stat-value {% if student.days_since_last_log is not none and student.days_since_last_log >= 3 %}text-danger{% endif %}">
+      {{ student.days_since_last_log if student.days_since_last_log is not none else '—' }}
+    </div>
+  </a>
+  <a href="{{ url_for('student.evaluations') }}" class="stat-card stat-card-link">
+    <div class="stat-icon purple">📊</div>
+    <div class="stat-label">Evaluations</div>
+    <div class="stat-value">{{ student.evaluations | length }}</div>
+  </a>
+</div>
+
+<!-- Progress bar -->
+<div class="card mb-6">
+  <div class="card-body">
+    <div class="d-flex justify-between align-center mb-0" style="margin-bottom:8px;">
+      <span style="font-weight:600;font-size:0.9rem;">Training Progress</span>
+      <span style="font-size:0.8rem;color:var(--text-muted);">{{ student.progress_pct }}% of 24 weeks</span>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill {% if student.progress_pct < 30 %}danger{% elif student.progress_pct > 75 %}success{% endif %}"
+           style="width:{{ student.progress_pct }}%"></div>
+    </div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;flex-wrap:wrap;" class="responsive-grid">
+  <style>.responsive-grid{@media(max-width:640px){grid-template-columns:1fr!important}}</style>
+
+  <!-- Placement card -->
+  <div class="card">
+    <div class="card-header">
+      <h5>📍 My Placement</h5>
+    </div>
+    <div class="card-body">
+      {% if placement %}
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <div class="form-label" style="margin-bottom:2px;">Organization</div>
+            <div style="font-weight:600;">{{ placement.organization.name }}</div>
+          </div>
+          <div>
+            <div class="form-label" style="margin-bottom:2px;">Role</div>
+            <div>{{ placement.role_title or 'Intern' }}</div>
+          </div>
+          <div>
+            <div class="form-label" style="margin-bottom:2px;">Supervisor</div>
+            <div>{{ placement.mentor.full_name }}</div>
+          </div>
+          {% if placement.start_date %}
+          <div>
+            <div class="form-label" style="margin-bottom:2px;">Duration</div>
+            <div>{{ placement.start_date.strftime('%d %b %Y') }} → {{ placement.end_date.strftime('%d %b %Y') if placement.end_date else 'Ongoing' }}</div>
+          </div>
+          {% endif %}
+          <span class="badge badge-{{ placement.status }}">{{ placement.status }}</span>
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding:24px;">
+          <div class="empty-state-icon">🏢</div>
+          <h4>No placement yet</h4>
+          <p style="font-size:0.8rem;">Your coordinator will assign your placement soon.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Recent evaluations -->
+  <div class="card">
+    <div class="card-header">
+      <h5>⭐ Recent Evaluations</h5>
+      <a href="{{ url_for('student.evaluations') }}" class="btn btn-ghost btn-sm">View all</a>
+    </div>
+    <div class="card-body" style="padding:0;">
+      {% if recent_evals %}
+        {% for ev in recent_evals %}
+        <div style="display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);">
+          <div class="grade-circle" data-grade="{{ ev.grade }}">{{ ev.grade }}</div>
+          <div style="flex:1;">
+            <div style="font-size:0.85rem;font-weight:600;">Week {{ ev.week_number }}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">{{ ev.evaluated_at.strftime('%d %b %Y') }}</div>
+          </div>
+          <span class="badge" style="background:rgba(25,135,84,0.1);color:var(--success);">
+            {{ 'Present' if ev.attendance else 'Absent' }}
+          </span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state"><div class="empty-state-icon">⭐</div><h4>No evaluations yet</h4></div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<!-- Recent logs -->
+<div class="card" style="margin-top:20px;">
+  <div class="card-header">
+    <h5>📝 Recent Log Entries</h5>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('student.new_log') }}" class="btn btn-primary btn-sm">+ New Log</a>
+      <a href="{{ url_for('student.logs') }}" class="btn btn-ghost btn-sm">View all</a>
+    </div>
+  </div>
+  {% if recent_logs %}
+  <div class="table-wrap" style="border:none;border-radius:0;">
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Content</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for log in recent_logs %}
+        <tr>
+          <td style="white-space:nowrap;font-weight:500;">{{ log.entry_date.strftime('%d %b %Y') }}</td>
+          <td style="max-width:360px;color:var(--text-muted);">{{ log.content[:120] }}{% if log.content|length > 120 %}…{% endif %}</td>
+          <td><span class="badge badge-{{ log.status }}">{{ log.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><div class="empty-state-icon">📝</div><h4>No logs yet</h4><p><a href="{{ url_for('student.new_log') }}">Submit your first log →</a></p></div>
+  {% endif %}
+</div>
+
+{% endblock %}

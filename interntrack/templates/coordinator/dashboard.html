@@ -1,0 +1,107 @@
+{% extends "layout.html" %}
+{% block title %}Coordinator Dashboard{% endblock %}
+{% block page_title %}Coordinator Dashboard{% endblock %}
+{% block content %}
+
+<div class="stat-grid">
+  <a href="{{ url_for('coordinator.students') }}" class="stat-card stat-card-link">
+    <div class="stat-icon navy">👨‍🎓</div>
+    <div class="stat-label">Total Students</div>
+    <div class="stat-value">{{ total_students }}</div>
+  </a>
+  <a href="{{ url_for('coordinator.placements') }}" class="stat-card stat-card-link">
+    <div class="stat-icon green">📍</div>
+    <div class="stat-label">Active Placements</div>
+    <div class="stat-value">{{ active_placements }}</div>
+  </a>
+  <div class="stat-card">
+    <div class="stat-icon amber">⭐</div>
+    <div class="stat-label">Total Evaluations</div>
+    <div class="stat-value">{{ total_evals }}</div>
+  </div>
+  <a href="{{ url_for('coordinator.students') }}" class="stat-card stat-card-link">
+    <div class="stat-icon red">⚠</div>
+    <div class="stat-label">At-Risk Students</div>
+    <div class="stat-value {% if at_risk %}text-danger{% endif %}">{{ at_risk | length }}</div>
+  </a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+
+  <!-- At-risk students -->
+  <div class="card">
+    <div class="card-header" style="flex-wrap:wrap;gap:8px;">
+      <h5>⚠ At-Risk Students</h5>
+      <div class="d-flex gap-2">
+        {% if at_risk %}
+        <form method="POST" action="{{ url_for('coordinator.notify_at_risk') }}" style="margin:0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-sm" style="background:var(--danger);color:#fff;"
+                  data-confirm="Send alert emails to all {{ at_risk|length }} at-risk students and their mentors?">
+            📧 Notify All
+          </button>
+        </form>
+        {% endif %}
+        <a href="{{ url_for('coordinator.students') }}" class="btn btn-ghost btn-sm">View all</a>
+      </div>
+    </div>
+    <div class="card-body" style="padding:{{ '0' if at_risk else '20px' }};">
+      {% if at_risk %}
+        <div class="risk-list" style="padding:12px;">
+          {% for student in at_risk[:6] %}
+          <div class="risk-item">
+            <div style="flex:1;">
+              <div class="risk-item-name">{{ student.user.full_name }}</div>
+              <div class="risk-item-reason">
+                {% if student.days_since_last_log is not none and student.days_since_last_log >= 3 %}
+                  No log in {{ student.days_since_last_log }} days
+                {% endif %}
+                {% if student.average_grade is not none and student.average_grade < 5 %}
+                  · Avg grade {{ student.average_grade }}/10
+                {% endif %}
+              </div>
+            </div>
+            <a href="{{ url_for('coordinator.student_detail', student_id=student.id) }}" class="btn btn-ghost btn-sm">View</a>
+          </div>
+          {% endfor %}
+          {% if at_risk | length > 6 %}
+          <div style="text-align:center;padding:8px;font-size:0.8rem;color:var(--text-muted);">
+            +{{ at_risk | length - 6 }} more students at risk
+          </div>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding:28px;">
+          <div class="empty-state-icon">✅</div>
+          <h4>All students on track</h4>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Recent activity -->
+  <div class="card">
+    <div class="card-header"><h5>📝 Recent Log Submissions</h5></div>
+    <div class="card-body" style="padding:0;">
+      {% if recent_logs %}
+        {% for log in recent_logs %}
+        <div style="display:flex;align-items:center;gap:12px;padding:11px 20px;border-bottom:1px solid var(--border);">
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;color:var(--text);flex-shrink:0;border:1px solid var(--border);">
+            {{ log.student.user.full_name[0].upper() }}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:0.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ log.student.user.full_name }}</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);">{{ log.entry_date.strftime('%d %b %Y') }}</div>
+          </div>
+          <span class="badge badge-{{ log.status }}">{{ log.status }}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state"><div class="empty-state-icon">📝</div><h4>No recent activity</h4></div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+{% from "partials/_form_field.html" import render_pagination %}
+{% block title %}Announcements{% endblock %}
+{% block page_title %}Announcements{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-text"><h1>Announcements</h1><p>Notices visible to all students on their dashboard</p></div>
+  <a href="{{ url_for('coordinator.new_announcement') }}" class="btn btn-primary">+ New Announcement</a>
+</div>
+
+<div class="card">
+  {% if pagination.items %}
+  <div class="table-wrap" style="border:none;border-radius:0;">
+    <table>
+      <thead><tr><th>Title</th><th>Author</th><th>Created</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for ann in pagination.items %}
+        <tr>
+          <td style="font-weight:500;">{{ ann.title }}</td>
+          <td style="color:var(--text-muted);">{{ ann.author.full_name }}</td>
+          <td style="color:var(--text-muted);font-size:0.8rem;white-space:nowrap;">{{ ann.created_at.strftime('%d %b %Y') }}</td>
+          <td><span class="badge {{ 'badge-active' if ann.is_active else 'badge-pending' }}">{{ 'Published' if ann.is_active else 'Draft' }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ render_pagination(pagination, 'coordinator.announcements') }}
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">📢</div>
+    <h4>No announcements yet</h4>
+    <p><a href="{{ url_for('coordinator.new_announcement') }}">Create your first announcement →</a></p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}
